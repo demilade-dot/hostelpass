@@ -1,8 +1,12 @@
+
+import os
+
 from flask import Flask, jsonify
 from flask_wtf.csrf import CSRFProtect
+from werkzeug.security import generate_password_hash
 
 from config import Config
-from app.database.db import close_db, init_db
+from app.database.db import close_db, init_db, get_db
 from app.auth import auth
 from app.student import student
 from app.porter import porter
@@ -26,6 +30,35 @@ def create_app():
 
     with app.app_context():
         init_db()
+
+        full_name = os.getenv("BOOTSTRAP_PORTER_NAME")
+        login_id = os.getenv("BOOTSTRAP_PORTER_ID")
+        email = os.getenv("BOOTSTRAP_PORTER_EMAIL")
+        password = os.getenv("BOOTSTRAP_PORTER_PASSWORD")
+
+        if all([full_name, login_id, email, password]):
+            db = get_db()
+
+            existing = db.execute(
+                "SELECT id FROM users WHERE matric_number = ? OR email = ?",
+                (login_id.strip().upper(), email.strip().lower())
+            ).fetchone()
+
+            if not existing:
+                db.execute(
+                    """
+                    INSERT INTO users
+                    (full_name, matric_number, email, password_hash, role)
+                    VALUES (?, ?, ?, ?, 'porter')
+                    """,
+                    (
+                        full_name.strip(),
+                        login_id.strip().upper(),
+                        email.strip().lower(),
+                        generate_password_hash(password)
+                    )
+                )
+                db.commit()
 
     @app.route("/")
     def home():
