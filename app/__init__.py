@@ -36,7 +36,11 @@ def create_app():
         email = os.getenv("BOOTSTRAP_PORTER_EMAIL")
         password = os.getenv("BOOTSTRAP_PORTER_PASSWORD")
 
-        if all([full_name, login_id, email, password]):
+        if not all([full_name, login_id, email, password]):
+            app.logger.warning(
+                "PORTER BOOTSTRAP: Skipped — one or more environment variables are missing."
+            )
+        else:
             db = get_db()
 
             existing = db.execute(
@@ -44,7 +48,11 @@ def create_app():
                 (login_id.strip().upper(), email.strip().lower())
             ).fetchone()
 
-            if not existing:
+            if existing:
+                app.logger.warning(
+                    "PORTER BOOTSTRAP: Skipped — login ID or email already exists."
+                )
+            else:
                 db.execute(
                     """
                     INSERT INTO users
@@ -59,6 +67,10 @@ def create_app():
                     )
                 )
                 db.commit()
+
+                app.logger.info(
+                    "PORTER BOOTSTRAP: Porter account created successfully."
+                )
 
     @app.route("/")
     def home():
