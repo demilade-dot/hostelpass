@@ -1,0 +1,70 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Active Exits | HostelPass</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+    <style>
+        body { margin: 0; background: #F4F6F9; font-family: Arial, sans-serif; color: #1f2937; }
+        .page { max-width: 1100px; margin: auto; padding: 30px 20px; }
+        .topbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px; margin-bottom: 25px; }
+        h1, h2 { color: #123C78; }
+        h1 { margin-bottom: 8px; }
+        .subtitle { color: #64748b; margin: 0; }
+        .back-btn { background: #123C78; color: white; text-decoration: none; padding: 11px 18px; border-radius: 8px; }
+        .exit-card { background: white; padding: 22px; border-radius: 12px; margin-bottom: 15px; box-shadow: 0 3px 12px rgba(0,0,0,0.04); }
+        .exit-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+        .student-name { color: #123C78; font-size: 18px; font-weight: bold; }
+        .status { background: #dbeafe; color: #1e40af; padding: 7px 12px; border-radius: 20px; font-size: 13px; font-weight: bold; }
+        .info { color: #64748b; margin: 10px 0; line-height: 1.6; }
+        .empty-state { background: white; text-align: center; padding: 45px 20px; border-radius: 12px; color: #64748b; }
+        .actions { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 20px; }
+        .action-link { display: inline-block; text-decoration: none; padding: 10px 15px; border-radius: 8px; background: #1E5AA8; color: white; }
+        .action-link.secondary { background: white; border: 1px solid #d1d5db; color: #123C78; }
+        @media (max-width: 600px) { .page { padding: 20px 14px; } .exit-card { padding: 17px; } }
+    </style>
+</head>
+<body>
+    <main class="page">
+        <header class="topbar">
+            <div>
+                <h1>Active Exits</h1>
+                <p class="subtitle">Students currently outside the hostel.</p>
+            </div>
+            <a href="/porter/dashboard" class="back-btn">Back to Dashboard</a>
+        </header>
+
+        <div class="actions">
+            <a href="/porter/overdue" class="action-link">View Overdue Students</a>
+            <a href="/porter/requests" class="action-link secondary">Manage Exit Requests / Returns</a>
+        </div>
+
+        {% if active_exits %}
+            {% for exit in active_exits %}
+                <article class="exit-card">
+                    <div class="exit-header">
+                        <div class="student-name">{{ exit.full_name }}</div>
+                        <span class="status">Currently Out</span>
+                    </div>
+
+                    <p class="info"><strong>Matric Number:</strong> {{ exit.matric_number }}</p>
+                    <p class="info"><strong>Exit Type:</strong> {{ exit.exit_type|capitalize }}</p>
+                    <p class="info"><strong>Departure Date:</strong> {{ exit.departure_date }}</p>
+                    <p class="info"><strong>Expected Return:</strong> {{ exit.expected_return_date or 'Not specified' }}</p>
+                    {% if exit.departure_at %}
+                        <p class="info"><strong>Departure Recorded:</strong> {{ exit.departure_at }}</p>
+                    {% endif %}
+                </article>
+            {% endfor %}
+        {% else %}
+            <div class="empty-state">
+                <h2>No Active Exits</h2>
+                <p>There are currently no students recorded as outside.</p>
+            </div>
+        {% endif %}
+    </main>
+</body>
+</html>
+```

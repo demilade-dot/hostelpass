@@ -1,0 +1,572 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>HostelPass | Semester Management</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: Arial, sans-serif;
+        background: #f4f6f9;
+        color: #1f2937;
+      }
+
+      .layout {
+        display: flex;
+        min-height: 100vh;
+      }
+
+      .sidebar {
+        width: 250px;
+        background: #123c78;
+        color: white;
+        padding: 28px 18px;
+      }
+
+      .brand {
+        font-size: 24px;
+        font-weight: bold;
+        margin-bottom: 40px;
+      }
+
+      .brand span {
+        color: #d8433e;
+      }
+
+      .sidebar-label {
+        font-size: 11px;
+        color: #b8c9e2;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin: 24px 12px 12px;
+      }
+
+      .nav-item {
+        display: block;
+        padding: 12px;
+        margin-bottom: 6px;
+        border-radius: 8px;
+        color: #e7edf7;
+        text-decoration: none;
+        font-size: 14px;
+      }
+
+      .nav-item:hover,
+      .nav-item.active {
+        background: #1e5aa8;
+        color: white;
+      }
+
+      .main {
+        flex: 1;
+        min-width: 0;
+      }
+
+      .topbar {
+        background: white;
+        padding: 20px 32px;
+        border-bottom: 1px solid #e5e7eb;
+      }
+
+      .topbar h2 {
+        font-size: 20px;
+      }
+
+      .content {
+        padding: 32px;
+      }
+
+      .page-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+        flex-wrap: wrap;
+        margin-bottom: 24px;
+      }
+
+      .page-heading h1 {
+        font-size: 25px;
+        color: #123c78;
+      }
+
+      .page-heading p {
+        color: #6b7280;
+        font-size: 14px;
+        margin-top: 8px;
+      }
+
+      .summary {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 18px;
+        margin-bottom: 28px;
+      }
+
+      .summary-card {
+        background: white;
+        padding: 22px;
+        border: 1px solid #e5e7eb;
+        border-radius: 12px;
+      }
+
+      .summary-card p {
+        color: #6b7280;
+        font-size: 13px;
+        margin-bottom: 12px;
+      }
+
+      .summary-card h2 {
+        color: #123c78;
+        font-size: 26px;
+      }
+
+      .table-panel {
+        background: white;
+        border: 1px solid #e5e7eb;
+        border-radius: 12px;
+        overflow: hidden;
+      }
+
+      .table-header {
+        padding: 22px;
+        border-bottom: 1px solid #e5e7eb;
+      }
+
+      .table-header h3 {
+        color: #123c78;
+        margin-bottom: 6px;
+      }
+
+      .table-header p {
+        font-size: 13px;
+        color: #6b7280;
+      }
+
+      .table-wrapper {
+        overflow-x: auto;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 700px;
+      }
+
+      th,
+      td {
+        text-align: left;
+        padding: 16px 20px;
+        border-bottom: 1px solid #e5e7eb;
+        font-size: 14px;
+      }
+
+      th {
+        background: #f8fafc;
+        color: #6b7280;
+        font-size: 12px;
+        text-transform: uppercase;
+      }
+
+      td {
+        color: #374151;
+      }
+
+      .status {
+        display: inline-block;
+        padding: 6px 10px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: bold;
+      }
+
+      .active {
+        background: #dcfce7;
+        color: #166534;
+      }
+
+      .inactive {
+        background: #f3f4f6;
+        color: #6b7280;
+      }
+
+      .empty {
+        text-align: center;
+        padding: 45px 20px;
+        color: #6b7280;
+      }
+
+      .empty h3 {
+        margin-bottom: 8px;
+        color: #374151;
+      }
+
+      .back-link {
+        display: inline-block;
+        text-decoration: none;
+        color: #1e5aa8;
+        font-size: 14px;
+        margin-bottom: 22px;
+      }
+
+      @media (max-width: 900px) {
+        .sidebar {
+          width: 210px;
+        }
+
+        .summary {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+
+      @media (max-width: 650px) {
+        .layout {
+          flex-direction: column;
+        }
+
+        .sidebar {
+          width: 100%;
+          padding: 18px;
+        }
+
+        .brand {
+          margin-bottom: 18px;
+        }
+
+        .sidebar-label {
+          margin-top: 14px;
+        }
+
+        .content {
+          padding: 18px;
+        }
+
+        .summary {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="layout">
+      <aside class="sidebar">
+        <div class="brand">Hostel<span>Pass</span></div>
+
+        <p class="sidebar-label">Main Menu</p>
+        <a href="{{ url_for('porter.dashboard') }}" class="nav-item"
+          >Dashboard</a
+        >
+        <a href="#" class="nav-item">Exit Requests</a>
+        <a href="#" class="nav-item">Active Exits</a>
+        <a href="#" class="nav-item">Overdue Students</a>
+
+        <p class="sidebar-label">Management</p>
+        <a href="#" class="nav-item">Student Directory</a>
+        <a href="{{ url_for('porter.semesters') }}" class="nav-item active"
+          >Semester Management</a
+        >
+        <a href="#" class="nav-item">Notifications</a>
+        <a href="#" class="nav-item">Activity Log</a>
+      </aside>
+
+      <main class="main">
+        <header class="topbar">
+          <h2>Semester Management</h2>
+        </header>
+
+        <div class="content">
+          {% with messages = get_flashed_messages(with_categories=true) %} {%
+          for category, message in messages %}
+          <div
+            style="padding: 14px 18px; margin-bottom: 18px; border-radius: 8px; background: {{ '#DCFCE7' if category == 'success' else '#FEE2E2' }}; color: {{ '#166534' if category == 'success' else '#991B1B' }};"
+          >
+            {{ message }}
+          </div>
+          {% endfor %} {% endwith %}
+          <a href="{{ url_for('porter.dashboard') }}" class="back-link"
+            >&larr; Back to Dashboard</a
+          >
+
+          <div class="page-heading">
+            <div>
+              <h1>Academic Semesters</h1>
+              <p>
+                Manage academic periods and the active exit allowance period.
+              </p>
+            </div>
+          </div>
+          <section class="table-panel" style="margin-bottom: 28px">
+            <div class="table-header">
+              <h3>Create New Semester</h3>
+              <p>Add an academic semester to HostelPass.</p>
+            </div>
+
+            <form
+              action="{{ url_for('porter.create_semester_route') }}"
+              method="POST"
+              style="padding: 22px"
+            >
+              <input
+                type="hidden"
+                name="csrf_token"
+                value="{{ csrf_token() }}"
+              />
+
+              <div
+                style="
+                  display: grid;
+                  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+                  gap: 18px;
+                "
+              >
+                <div>
+                  <label
+                    for="academic_session"
+                    style="
+                      display: block;
+                      margin-bottom: 8px;
+                      font-size: 13px;
+                      font-weight: bold;
+                    "
+                    >Academic Session</label
+                  >
+                  <input
+                    type="text"
+                    id="academic_session"
+                    name="academic_session"
+                    placeholder="e.g. 2026/2027"
+                    required
+                    style="
+                      width: 100%;
+                      padding: 12px;
+                      border: 1px solid #d1d5db;
+                      border-radius: 8px;
+                    "
+                  />
+                </div>
+
+                <div>
+                  <label
+                    for="semester_name"
+                    style="
+                      display: block;
+                      margin-bottom: 8px;
+                      font-size: 13px;
+                      font-weight: bold;
+                    "
+                    >Semester Name</label
+                  >
+                  <input
+                    type="text"
+                    id="semester_name"
+                    name="semester_name"
+                    placeholder="e.g. First Semester"
+                    required
+                    style="
+                      width: 100%;
+                      padding: 12px;
+                      border: 1px solid #d1d5db;
+                      border-radius: 8px;
+                    "
+                  />
+                </div>
+
+                <div>
+                  <label
+                    for="start_date"
+                    style="
+                      display: block;
+                      margin-bottom: 8px;
+                      font-size: 13px;
+                      font-weight: bold;
+                    "
+                    >Start Date</label
+                  >
+                  <input
+                    type="date"
+                    id="start_date"
+                    name="start_date"
+                    required
+                    style="
+                      width: 100%;
+                      padding: 12px;
+                      border: 1px solid #d1d5db;
+                      border-radius: 8px;
+                    "
+                  />
+                </div>
+
+                <div>
+                  <label
+                    for="end_date"
+                    style="
+                      display: block;
+                      margin-bottom: 8px;
+                      font-size: 13px;
+                      font-weight: bold;
+                    "
+                    >End Date</label
+                  >
+                  <input
+                    type="date"
+                    id="end_date"
+                    name="end_date"
+                    required
+                    style="
+                      width: 100%;
+                      padding: 12px;
+                      border: 1px solid #d1d5db;
+                      border-radius: 8px;
+                    "
+                  />
+                </div>
+              </div>
+
+              <button
+                type="submit"
+                style="
+                  margin-top: 22px;
+                  padding: 12px 20px;
+                  background: #123c78;
+                  color: white;
+                  border: none;
+                  border-radius: 8px;
+                  cursor: pointer;
+                  font-weight: bold;
+                "
+              >
+                Create Semester
+              </button>
+            </form>
+          </section>
+
+          <div class="summary">
+            <div class="summary-card">
+              <p>Total Semesters</p>
+              <h2>{{ semesters|length }}</h2>
+            </div>
+
+            <div class="summary-card">
+              <p>Active Semester</p>
+              <h2>
+                {% if semesters|selectattr('is_active', 'equalto', 1)|list %}
+                Active {% else %} None {% endif %}
+              </h2>
+            </div>
+
+            <div class="summary-card">
+              <p>Regular Exit Allowance</p>
+              <h2>3 / Semester</h2>
+            </div>
+          </div>
+
+          <section class="table-panel">
+            <div class="table-header">
+              <h3>Semester Records</h3>
+              <p>All created semesters and their current status.</p>
+            </div>
+
+            {% if semesters %}
+            <div class="table-wrapper">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Academic Session</th>
+                    <th>Semester</th>
+                    <th>Start Date</th>
+                    <th>End Date</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for semester in semesters %}
+                  <tr>
+                    <td>{{ semester.academic_session }}</td>
+                    <td>{{ semester.semester_name }}</td>
+                    <td>{{ semester.start_date }}</td>
+                    <td>{{ semester.end_date }}</td>
+                    <td>
+                      {% if semester.is_active %}
+                      <span class="status active">Active</span>
+                      {% else %}
+                      <span class="status inactive">Inactive</span>
+                      {% endif %}
+                    </td>
+
+                    <td>
+                      {% if semester.is_active %}
+                      <form
+                        action="{{ url_for('porter.deactivate_semester_route', semester_id=semester.id) }}"
+                        method="POST"
+                      >
+                        <input
+                          type="hidden"
+                          name="csrf_token"
+                          value="{{ csrf_token() }}"
+                        />
+                        <button
+                          type="submit"
+                          style="
+                            padding: 8px 12px;
+                            border: 1px solid #d1d5db;
+                            border-radius: 6px;
+                            background: white;
+                            color: #374151;
+                            cursor: pointer;
+                          "
+                        >
+                          Deactivate
+                        </button>
+                      </form>
+                      {% else %}
+                      <form
+                        action="{{ url_for('porter.activate_semester_route', semester_id=semester.id) }}"
+                        method="POST"
+                      >
+                        <input
+                          type="hidden"
+                          name="csrf_token"
+                          value="{{ csrf_token() }}"
+                        />
+                        <button
+                          type="submit"
+                          style="
+                            padding: 8px 12px;
+                            border: none;
+                            border-radius: 6px;
+                            background: #123c78;
+                            color: white;
+                            cursor: pointer;
+                          "
+                        >
+                          Activate
+                        </button>
+                      </form>
+                      {% endif %}
+                    </td>
+                  </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+            {% else %}
+            <div class="empty">
+              <h3>No semesters created yet</h3>
+              <p>
+                Create your first semester to begin managing exit allowances.
+              </p>
+            </div>
+            {% endif %}
+          </section>
+        </div>
+      </main>
+    </div>
+  </body>
+</html>

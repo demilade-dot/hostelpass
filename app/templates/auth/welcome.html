@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Welcome | HostelPass</title>
+
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: Arial, sans-serif;
+        background: #f4f6f9;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        color: #263238;
+      }
+
+      .welcome-container {
+        width: 100%;
+        max-width: 480px;
+        background: #ffffff;
+        padding: 40px;
+        border-radius: 14px;
+        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+      }
+
+      .brand {
+        color: #123c78;
+        font-size: 28px;
+        font-weight: 800;
+        margin-bottom: 8px;
+      }
+
+      .brand span {
+        color: #d8433e;
+      }
+
+      .subtitle {
+        color: #7a869a;
+        font-size: 14px;
+        margin-bottom: 35px;
+      }
+
+      .welcome-title {
+        font-size: 25px;
+        color: #123c78;
+        margin-bottom: 10px;
+      }
+
+      .description {
+        color: #7a869a;
+        font-size: 14px;
+        margin-bottom: 25px;
+        line-height: 1.6;
+      }
+
+      .profile-card {
+        background: #f4f6f9;
+        border-radius: 10px;
+        padding: 20px;
+        margin-bottom: 25px;
+      }
+
+      .dashboard-button {
+        display: block;
+        width: 100%;
+        padding: 14px;
+        background: #123c78;
+        color: white;
+        text-align: center;
+        text-decoration: none;
+        border-radius: 7px;
+        font-size: 15px;
+        font-weight: 600;
+        margin-bottom: 12px;
+        transition: background 0.2s;
+      }
+
+      .dashboard-button:hover {
+        background: #0d2e5c;
+      }
+
+      .profile-item {
+        margin-bottom: 17px;
+      }
+
+      .profile-item:last-child {
+        margin-bottom: 0;
+      }
+
+      .profile-label {
+        display: block;
+        color: #7a869a;
+        font-size: 12px;
+        font-weight: 600;
+        text-transform: uppercase;
+        margin-bottom: 6px;
+      }
+
+      .profile-value {
+        color: #123c78;
+        font-size: 15px;
+        font-weight: 600;
+      }
+
+      .role {
+        display: inline-block;
+        background: #e5ecf6;
+        color: #123c78;
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 13px;
+        text-transform: capitalize;
+      }
+
+      .flash-message {
+        padding: 12px;
+        border-radius: 7px;
+        margin-bottom: 15px;
+        font-size: 14px;
+        background: #e8f5e9;
+        color: #2e7d32;
+      }
+
+      .logout-button {
+        width: 100%;
+        padding: 14px;
+        background: #d8433e;
+        color: white;
+        border: none;
+        border-radius: 7px;
+        font-size: 15px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background 0.2s;
+      }
+
+      .logout-button:hover {
+        background: #b8322e;
+      }
+
+      .footer {
+        text-align: center;
+        color: #9aa3af;
+        font-size: 12px;
+        margin-top: 25px;
+      }
+
+      @media (max-width: 480px) {
+        .welcome-container {
+          padding: 28px 22px;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="welcome-container">
+      <div class="brand">Hostel<span>Pass</span></div>
+      <p class="subtitle">Hostel Exit Management System</p>
+
+      {% with messages = get_flashed_messages(with_categories=true) %} {% for
+      category, message in messages %}
+      <div class="flash-message {{ category }}">{{ message }}</div>
+      {% endfor %} {% endwith %}
+
+      <h2 class="welcome-title">Welcome, {{ user.full_name }}!</h2>
+
+      <p class="description">
+        Your account is ready. Here are your account details.
+      </p>
+
+      <div class="profile-card">
+        <div class="profile-item">
+          <span class="profile-label">Full Name</span>
+          <span class="profile-value">{{ user.full_name }}</span>
+        </div>
+
+        <div class="profile-item">
+          <span class="profile-label">Matric Number</span>
+          <span class="profile-value"
+            >{{ user.matric_number or 'Not assigned' }}</span
+          >
+        </div>
+
+        <div class="profile-item">
+          <span class="profile-label">Account Role</span>
+          <span class="role">{{ user.role }}</span>
+        </div>
+      </div>
+
+      {% if user.role == 'student' %}
+      <a href="{{ url_for('student.dashboard') }}" class="dashboard-button">
+        Go to Student Dashboard
+      </a>
+      {% elif user.role == 'porter' %}
+      <a href="{{ url_for('porter.dashboard') }}" class="dashboard-button">
+        Go to Porter Dashboard
+      </a>
+      {% endif %}
+      <form method="POST" action="{{ url_for('auth.logout') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+        <button type="submit" class="logout-button">Log Out</button>
+      </form>
+
+      <div class="footer">HostelPass &copy; 2026. All rights reserved.</div>
+    </div>
+  </body>
+</html>

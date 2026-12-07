@@ -1,0 +1,143 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Directory | HostelPass</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+    <style>
+        body {
+            margin: 0;
+            background: #F4F6F9;
+            font-family: Arial, sans-serif;
+            color: #1f2937;
+        }
+
+        .page {
+            max-width: 1100px;
+            margin: auto;
+            padding: 30px 20px;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        h1 {
+            color: #123C78;
+            margin: 0 0 8px;
+        }
+
+        .subtitle {
+            color: #64748b;
+            margin: 0;
+        }
+
+        .back-btn {
+            background: #123C78;
+            color: white;
+            text-decoration: none;
+            padding: 11px 18px;
+            border-radius: 8px;
+        }
+
+        .student-card {
+            background: white;
+            padding: 22px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.04);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .student-name {
+            color: #123C78;
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .student-info {
+            color: #64748b;
+            font-size: 14px;
+            margin: 5px 0;
+        }
+
+        .view-btn {
+            background: #1E5AA8;
+            color: white;
+            text-decoration: none;
+            padding: 10px 16px;
+            border-radius: 8px;
+            white-space: nowrap;
+        }
+
+        .empty-state {
+            background: white;
+            text-align: center;
+            padding: 50px 20px;
+            border-radius: 12px;
+            color: #64748b;
+        }
+
+        @media (max-width: 600px) {
+            .page {
+                padding: 20px 14px;
+            }
+
+            .student-card {
+                padding: 17px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <main class="page">
+        <header class="topbar">
+            <div>
+                <h1>Student Directory</h1>
+                <p class="subtitle">View all registered HostelPass students.</p>
+            </div>
+
+            <a href="{{ url_for('porter.dashboard') }}" class="back-btn">
+                Back to Dashboard
+            </a>
+        </header>
+
+        {% if students %}
+            {% for student in students %}
+                <article class="student-card">
+                    <div>
+                        <div class="student-name">{{ student.full_name }}</div>
+                        <p class="student-info">
+                            Matric Number: {{ student.matric_number }}
+                        </p>
+                        <p class="student-info">
+                            Email: {{ student.email }}
+                        </p>
+                    </div>
+
+                    <a href="{{ url_for('porter.student_detail', student_id=student.id) }}" class="view-btn">
+                        View Details
+                    </a>
+                </article>
+            {% endfor %}
+        {% else %}
+            <div class="empty-state">
+                <h2>No registered students</h2>
+                <p>Students will appear here after creating their accounts.</p>
+            </div>
+        {% endif %}
+    </main>
+</body>
+</html>

@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Overdue Students | HostelPass</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+    <style>
+        body { margin: 0; background: #F4F6F9; font-family: Arial, sans-serif; color: #1f2937; }
+        .page { max-width: 1100px; margin: auto; padding: 30px 20px; }
+        .topbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px; margin-bottom: 25px; }
+        h1, h2 { color: #123C78; }
+        h1 { margin-bottom: 8px; }
+        .subtitle { color: #64748b; margin: 0; }
+        .back-btn { background: #123C78; color: white; text-decoration: none; padding: 11px 18px; border-radius: 8px; }
+        .overdue-card { background: white; padding: 22px; border-radius: 12px; margin-bottom: 15px; border-left: 5px solid #dc2626; box-shadow: 0 3px 12px rgba(0,0,0,0.04); }
+        .student-name { color: #123C78; font-size: 18px; font-weight: bold; }
+        .status { background: #fee2e2; color: #991b1b; padding: 7px 12px; border-radius: 20px; font-size: 13px; font-weight: bold; }
+        .info { color: #64748b; margin: 10px 0; line-height: 1.6; }
+        .empty-state { background: white; text-align: center; padding: 45px 20px; border-radius: 12px; color: #64748b; }
+        .actions { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 20px; }
+        .action-link { display: inline-block; text-decoration: none; padding: 10px 15px; border-radius: 8px; background: #1E5AA8; color: white; }
+        .action-link.secondary { background: white; border: 1px solid #d1d5db; color: #123C78; }
+        @media (max-width: 600px) { .page { padding: 20px 14px; } .overdue-card { padding: 17px; } }
+    </style>
+</head>
+<body>
+    <main class="page">
+        <header class="topbar">
+            <div>
+                <h1>Overdue Students</h1>
+                <p class="subtitle">Students whose expected return date has passed.</p>
+            </div>
+            <a href="/porter/dashboard" class="back-btn">Back to Dashboard</a>
+        </header>
+
+        <div class="actions">
+            <a href="/porter/active-exits" class="action-link">View All Active Exits</a>
+            <a href="/porter/requests" class="action-link secondary">Manage Exit Requests / Returns</a>
+        </div>
+
+        {% if overdue_students %}
+            {% for student in overdue_students %}
+                <article class="overdue-card">
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+                        <div class="student-name">{{ student.full_name }}</div>
+                        <span class="status">OVERDUE</span>
+                    </div>
+
+                    <p class="info"><strong>Matric Number:</strong> {{ student.matric_number }}</p>
+                    <p class="info"><strong>Exit Type:</strong> {{ student.exit_type|capitalize }}</p>
+                    <p class="info"><strong>Departure Date:</strong> {{ student.departure_date }}</p>
+                    <p class="info"><strong>Expected Return:</strong> {{ student.expected_return_date }}</p>
+                    {% if student.departure_at %}
+                        <p class="info"><strong>Departure Recorded:</strong> {{ student.departure_at }}</p>
+                    {% endif %}
+                </article>
+            {% endfor %}
+        {% else %}
+            <div class="empty-state">
+                <h2>No Overdue Students</h2>
+                <p>No active exits have passed their expected return date.</p>
+            </div>
+        {% endif %}
+    </main>
+</body>
+</html>

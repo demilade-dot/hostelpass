@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Details | HostelPass</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+
+    <style>
+        body {
+            margin: 0;
+            background: #F4F6F9;
+            font-family: Arial, sans-serif;
+            color: #1f2937;
+        }
+
+        .page {
+            max-width: 1100px;
+            margin: auto;
+            padding: 30px 20px;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        h1, h2 {
+            color: #123C78;
+        }
+
+        h1 {
+            margin: 0 0 8px;
+        }
+
+        .subtitle {
+            color: #64748b;
+            margin: 0;
+        }
+
+        .back-btn {
+            background: #123C78;
+            color: white;
+            text-decoration: none;
+            padding: 11px 18px;
+            border-radius: 8px;
+        }
+
+        .profile-card, .history-card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 22px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.04);
+        }
+
+        .profile-card h2 {
+            margin-top: 0;
+        }
+
+        .profile-info {
+            color: #64748b;
+            margin: 12px 0;
+        }
+
+        .request-card {
+            border: 1px solid #e5e7eb;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 15px;
+        }
+
+        .request-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .request-header h3 {
+            margin: 0;
+            color: #123C78;
+        }
+
+        .status {
+            padding: 7px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: bold;
+            text-transform: capitalize;
+        }
+
+        .pending { background: #fff7db; color: #92400e; }
+        .approved { background: #dcfce7; color: #166534; }
+        .rejected { background: #fee2e2; color: #991b1b; }
+        .cancelled { background: #e5e7eb; color: #374151; }
+        .exit_taken { background: #dbeafe; color: #1e40af; }
+        .returned { background: #d1fae5; color: #065f46; }
+
+        .request-info {
+            color: #64748b;
+            margin: 10px 0;
+            line-height: 1.6;
+        }
+
+        .reason {
+            background: #fff7ed;
+            padding: 12px;
+            border-radius: 8px;
+            color: #9a3412;
+            margin-top: 12px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #64748b;
+        }
+
+        @media (max-width: 600px) {
+            .page {
+                padding: 20px 14px;
+            }
+
+            .profile-card, .history-card {
+                padding: 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <main class="page">
+
+        <header class="topbar">
+            <div>
+                <h1>Student Details</h1>
+                <p class="subtitle">Student profile and exit history.</p>
+            </div>
+
+            <a href="{{ url_for('porter.students') }}" class="back-btn">
+                Back to Directory
+            </a>
+        </header>
+
+        <section class="profile-card">
+            <h2>{{ student.full_name }}</h2>
+
+            <p class="profile-info">
+                <strong>Matric Number:</strong> {{ student.matric_number }}
+            </p>
+
+            <p class="profile-info">
+                <strong>Email:</strong> {{ student.email }}
+            </p>
+        </section>
+
+        <section class="history-card">
+            <h2>Exit Request History</h2>
+
+            {% if requests %}
+                {% for req in requests %}
+                    <article class="request-card">
+
+                        <div class="request-header">
+                            <h3>Request #{{ req.id }} — {{ req.exit_type|capitalize }}</h3>
+                            <span class="status {{ req.status }}">
+                                {{ req.status|replace('_', ' ') }}
+                            </span>
+                        </div>
+
+                        <p class="request-info">
+                            <strong>Departure Date:</strong> {{ req.departure_date }}
+                        </p>
+
+                        <p class="request-info">
+                            <strong>Expected Return:</strong>
+                            {{ req.expected_return_date or 'Not specified' }}
+                        </p>
+
+                        {% if req.emergency_reason %}
+                            <div class="reason">
+                                <strong>Emergency Reason:</strong>
+                                {{ req.emergency_reason }}
+                            </div>
+                        {% endif %}
+
+                        {% if req.rejection_reason %}
+                            <div class="reason">
+                                <strong>Rejection Reason:</strong>
+                                {{ req.rejection_reason }}
+                            </div>
+                        {% endif %}
+
+                        <p class="request-info">
+                            <strong>Submitted:</strong> {{ req.submitted_at }}
+                        </p>
+
+                        {% if req.approved_at %}
+                            <p class="request-info">
+                                <strong>Approved:</strong> {{ req.approved_at }}
+                            </p>
+                        {% endif %}
+
+                        {% if req.departure_at %}
+                            <p class="request-info">
+                                <strong>Actual Departure Recorded:</strong> {{ req.departure_at }}
+                            </p>
+                        {% endif %}
+
+                        {% if req.returned_at %}
+                            <p class="request-info">
+                                <strong>Actual Return Recorded:</strong> {{ req.returned_at }}
+                            </p>
+                        {% endif %}
+
+                    </article>
+                {% endfor %}
+
+            {% else %}
+                <div class="empty-state">
+                    <h3>No exit requests yet</h3>
+                    <p>This student has not submitted any exit requests.</p>
+                </div>
+            {% endif %}
+        </section>
+
+    </main>
+</body>
+</html>

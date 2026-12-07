@@ -1,0 +1,169 @@
+<div
+  style="
+    max-width: 850px;
+    margin: 30px auto;
+    padding: 30px;
+    background: white;
+    border-radius: 16px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+  "
+>
+  {% with messages = get_flashed_messages(with_categories=true) %} {% for
+  category, message in messages %}
+  <div
+    style="padding: 14px 18px; margin-bottom: 18px; border-radius: 8px; background: {{ '#DCFCE7' if category == 'success' else '#FEE2E2' }}; color: {{ '#166534' if category == 'success' else '#991B1B' }};"
+  >
+    {{ message }}
+  </div>
+  {% endfor %} {% endwith %}
+  <div style="margin-bottom: 28px">
+    <a
+      href="{{ url_for('student.dashboard') }}"
+      style="color: #1e5aa8; text-decoration: none; font-weight: 600"
+      >← Back to Dashboard</a
+    >
+    <h1 style="margin: 18px 0 8px; color: #123c78">New Exit Request</h1>
+    <p style="color: #64748b">
+      Fill in the details below to submit a hostel exit request.
+    </p>
+  </div>
+
+  <form method="POST" action="{{ url_for('student.new_request') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+
+    <div style="margin-bottom: 22px">
+      <label
+        for="exit_type"
+        style="display: block; margin-bottom: 8px; font-weight: 600"
+        >Exit Type</label
+      >
+      <select
+        name="exit_type"
+        id="exit_type"
+        required
+        style="
+          width: 100%;
+          padding: 12px;
+          border: 1px solid #cbd5e1;
+          border-radius: 8px;
+        "
+      >
+        <option value="">Select exit type</option>
+        <option value="day">Day Exit</option>
+        <option value="extended">Extended Exit</option>
+        <option value="emergency">Emergency Exit</option>
+      </select>
+    </div>
+
+    <div style="margin-bottom: 22px">
+      <label
+        for="departure_date"
+        style="display: block; margin-bottom: 8px; font-weight: 600"
+        >Departure Date</label
+      >
+      <input
+        type="date"
+        name="departure_date"
+        id="departure_date"
+        required
+        style="
+          width: 100%;
+          padding: 12px;
+          border: 1px solid #cbd5e1;
+          border-radius: 8px;
+        "
+      />
+    </div>
+
+    <div style="margin-bottom: 22px">
+      <label
+        for="expected_return_date"
+        style="display: block; margin-bottom: 8px; font-weight: 600"
+        >Expected Return Date</label
+      >
+      <input
+        type="date"
+        name="expected_return_date"
+        id="expected_return_date"
+        style="
+          width: 100%;
+          padding: 12px;
+          border: 1px solid #cbd5e1;
+          border-radius: 8px;
+        "
+      />
+      <small style="color: #64748b"
+        >Same day for Day Exit; later date for Extended Exit. Optional for
+        emergencies.</small
+      >
+    </div>
+
+    <div id="emergency_section" style="display: none; margin-bottom: 22px">
+      <label
+        for="emergency_reason"
+        style="display: block; margin-bottom: 8px; font-weight: 600"
+        >Emergency Reason</label
+      >
+      <textarea
+        name="emergency_reason"
+        id="emergency_reason"
+        rows="4"
+        style="
+          width: 100%;
+          padding: 12px;
+          border: 1px solid #cbd5e1;
+          border-radius: 8px;
+        "
+        placeholder="Explain briefly why this emergency exit is necessary."
+      ></textarea>
+    </div>
+
+    <button
+      type="submit"
+      style="
+        background: #123c78;
+        color: white;
+        border: none;
+        padding: 14px 24px;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+      "
+    >
+      Submit Exit Request
+    </button>
+  </form>
+</div>
+
+<script>
+  const exitType = document.getElementById("exit_type");
+  const returnDate = document.getElementById("expected_return_date");
+  const emergencySection = document.getElementById("emergency_section");
+  const emergencyReason = document.getElementById("emergency_reason");
+  const departureDate = document.getElementById("departure_date");
+
+  function updateForm() {
+    const type = exitType.value;
+
+    emergencySection.style.display = type === "emergency" ? "block" : "none";
+    emergencyReason.required = type === "emergency";
+
+    returnDate.required = type === "day" || type === "extended";
+
+    if (type === "day") {
+      returnDate.value = departureDate.value;
+    } else if (type !== "emergency") {
+      returnDate.value = "";
+    }
+  }
+
+  departureDate.addEventListener("change", function () {
+    if (exitType.value === "day") {
+      returnDate.value = departureDate.value;
+    }
+  });
+
+  exitType.addEventListener("change", updateForm);
+
+  updateForm();
+</script>

@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Student Dashboard | HostelPass</title>
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/dashboard.css') }}"
+    />
+  </head>
+  <body>
+    <div class="layout">
+      <aside class="sidebar">
+        <div class="brand">Hostel<span>Pass</span></div>
+
+        <nav>
+          <div class="nav-label">Student Portal</div>
+          <div class="nav-item active">Dashboard</div>
+          <a href="{{ url_for('student.my_requests') }}" class="nav-item">
+            My Exit Requests
+          </a>
+          <div class="nav-item disabled">Exit History</div>
+          <a href="{{ url_for('notifications.index') }}" class="nav-item">Notifications</a>
+          <div class="nav-item disabled">My Profile</div>
+        </nav>
+
+        <div class="sidebar-bottom">
+          <form method="POST" action="{{ url_for('auth.logout') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+            <button class="logout-button" type="submit">Log Out</button>
+          </form>
+        </div>
+      </aside>
+
+      <main class="main">
+        <header class="header">
+          <div>
+            <h1>Student Dashboard</h1>
+            <p>Manage your hostel exit requests and stay updated.</p>
+            <a
+              href="{{ url_for('student.new_request') }}"
+              style="
+                display: inline-block;
+                margin-top: 12px;
+                padding: 12px 20px;
+                background: #123c78;
+                color: white;
+                text-decoration: none;
+                border-radius: 8px;
+                font-weight: 600;
+              "
+            >
+              + New Exit Request
+            </a>
+          </div>
+
+          <div class="profile">{{ student.full_name }}</div>
+        </header>
+
+        <section class="welcome-card">
+          <h2>Welcome back, {{ student.full_name }}!</h2>
+          <p>Here's an overview of your hostel exit activity.</p>
+        </section>
+
+        <section>
+          <h3 class="section-title">Your Exit Allowance</h3>
+
+          <div class="cards">
+            <div class="card">
+              <div class="card-label">Regular Exits Per Semester</div>
+              <div class="card-value">3</div>
+              <div class="card-note">Standard student allowance</div>
+            </div>
+
+            <div class="card">
+              <div class="card-label">Regular Exits Remaining</div>
+              <div class="card-value">--</div>
+              <div class="card-note">Live tracking coming next</div>
+            </div>
+
+            <div class="card">
+              <div class="card-label">Emergency Exits</div>
+              <div class="card-value">--</div>
+              <div class="card-note">Separate from regular allowance</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="content-grid">
+          <div class="panel">
+            <h3 class="section-title">Current Exit</h3>
+            <div class="empty-state">
+              Your active exit information will appear here.
+            </div>
+          </div>
+
+          <div class="panel">
+            <h3 class="section-title">Recent Activity</h3>
+            <div class="empty-state">
+              Your exit request activity will appear here.
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </body>
+</html>

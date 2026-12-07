@@ -1,0 +1,211 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HostelPass | Notifications</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #F4F6F9;
+            color: #1F2937;
+        }
+
+        .container {
+            max-width: 950px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .header h1 {
+            font-size: 26px;
+            color: #123C78;
+        }
+
+        .header a {
+            color: #123C78;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .summary {
+            background: white;
+            border: 1px solid #E5E7EB;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .summary strong {
+            color: #123C78;
+            font-size: 24px;
+        }
+
+        .actions {
+            display: flex;
+            justify-content: flex-end;
+            margin-bottom: 15px;
+        }
+
+        button {
+            border: none;
+            border-radius: 7px;
+            padding: 10px 15px;
+            cursor: pointer;
+            font-size: 13px;
+        }
+
+        .read-all {
+            background: #123C78;
+            color: white;
+        }
+
+        .notification {
+            background: white;
+            border: 1px solid #E5E7EB;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 12px;
+        }
+
+        .notification.unread {
+            border-left: 5px solid #1E5AA8;
+            background: #F8FAFF;
+        }
+
+        .notification-top {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 10px;
+        }
+
+        .notification h3 {
+            font-size: 15px;
+            color: #123C78;
+        }
+
+        .notification p {
+            font-size: 14px;
+            line-height: 1.6;
+            color: #4B5563;
+        }
+
+        .notification small {
+            display: block;
+            margin-top: 12px;
+            color: #6B7280;
+        }
+
+        .read-button {
+            margin-top: 12px;
+            background: #E8EEF8;
+            color: #123C78;
+        }
+
+        .empty {
+            background: white;
+            border: 1px solid #E5E7EB;
+            border-radius: 12px;
+            padding: 40px 20px;
+            text-align: center;
+            color: #6B7280;
+        }
+
+        .flash {
+            padding: 12px 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            background: #E8F5E9;
+            color: #256029;
+        }
+
+        @media (max-width: 600px) {
+            .header {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .notification-top {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <main class="container">
+        <header class="header">
+            <h1>Notifications</h1>
+            <a href="{{ dashboard_url }}">Back to Dashboard</a>
+        </header>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="flash">{{ message }}</div>
+            {% endfor %}
+        {% endwith %}
+
+        <section class="summary">
+            <p>Unread Notifications</p>
+            <strong>{{ unread_count }}</strong>
+        </section>
+
+        {% if notifications %}
+            <div class="actions">
+                {% if unread_count > 0 %}
+                    <form method="POST" action="{{ url_for('notifications.read_all') }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button class="read-all" type="submit">Mark All as Read</button>
+                    </form>
+                {% endif %}
+            </div>
+
+            {% for notification in notifications %}
+                <article class="notification {% if not notification['is_read'] %}unread{% endif %}">
+                    <div class="notification-top">
+                        <h3>{{ notification['type']|replace('_', ' ')|title }}</h3>
+
+                        {% if notification['is_read'] %}
+                            <small>Read</small>
+                        {% else %}
+                            <small>Unread</small>
+                        {% endif %}
+                    </div>
+
+                    <p>{{ notification['message'] }}</p>
+
+                    <small>{{ notification['created_at'] }}</small>
+
+                    {% if not notification['is_read'] %}
+                        <form method="POST"
+                              action="{{ url_for('notifications.mark_read', notification_id=notification['id']) }}">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button class="read-button" type="submit">Mark as Read</button>
+                        </form>
+                    {% endif %}
+                </article>
+            {% endfor %}
+        {% else %}
+            <div class="empty">
+                <h3>No notifications yet</h3>
+                <p>You're all caught up. New notifications will appear here.</p>
+            </div>
+        {% endif %}
+    </main>
+</body>
+</html>

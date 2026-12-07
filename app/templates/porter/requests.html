@@ -1,0 +1,325 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Exit Requests | HostelPass</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+    <style>
+        body {
+            margin: 0;
+            background: #f4f6f9;
+            font-family: Arial, sans-serif;
+            color: #1f2937;
+        }
+
+        .page {
+            max-width: 1100px;
+            margin: auto;
+            padding: 30px 20px;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 25px;
+        }
+
+        h1 {
+            margin: 0 0 8px;
+            color: #123c78;
+        }
+
+        .subtitle {
+            color: #64748b;
+            margin: 0;
+        }
+
+        .back-btn {
+            background: #123c78;
+            color: white;
+            text-decoration: none;
+            padding: 11px 18px;
+            border-radius: 8px;
+        }
+
+        .request-card {
+            background: white;
+            border-radius: 12px;
+            padding: 22px;
+            margin-bottom: 18px;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.04);
+        }
+
+        .card-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .student-name {
+            font-size: 19px;
+            font-weight: bold;
+            color: #123c78;
+            margin-bottom: 5px;
+        }
+
+        .matric {
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        .status {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            text-transform: capitalize;
+        }
+
+        .pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .approved {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .rejected {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .cancelled {
+            background: #e2e3e5;
+            color: #383d41;
+        }
+
+        .exit-info {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 15px;
+            margin-top: 22px;
+        }
+
+        .info-box {
+            background: #f4f6f9;
+            padding: 14px;
+            border-radius: 8px;
+        }
+
+        .info-label {
+            display: block;
+            font-size: 12px;
+            color: #64748b;
+            margin-bottom: 6px;
+        }
+
+        .info-value {
+            font-weight: bold;
+        }
+
+        .reason {
+            margin-top: 18px;
+            padding: 14px;
+            border-left: 4px solid #d8433e;
+            background: #fff8f8;
+            border-radius: 5px;
+        }
+
+        .reason strong {
+            display: block;
+            margin-bottom: 6px;
+        }
+
+        .action-area {
+            margin-top: 18px;
+        }
+
+        .action-btn {
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .approve-btn {
+            background: #123c78;
+        }
+
+        .reject-btn {
+            background: #d8433e;
+        }
+
+        .departure-btn {
+            background: #15803d;
+        }
+
+        .return-btn {
+            background: #123c78;
+        }
+
+        .reject-textarea {
+            width: 100%;
+            box-sizing: border-box;
+            min-height: 90px;
+            padding: 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            font-family: Arial, sans-serif;
+        }
+
+        .empty-state {
+            background: white;
+            text-align: center;
+            padding: 50px 20px;
+            border-radius: 12px;
+            color: #64748b;
+        }
+
+        @media (max-width: 600px) {
+            .page {
+                padding: 20px 14px;
+            }
+
+            .request-card {
+                padding: 17px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <main class="page">
+        <header class="topbar">
+            <div>
+                <h1>Exit Requests</h1>
+                <p class="subtitle">Review and manage student hostel exit requests.</p>
+            </div>
+
+            <a href="{{ url_for('porter.dashboard') }}" class="back-btn">
+                Back to Dashboard
+            </a>
+        </header>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div style="padding: 12px; margin-bottom: 15px; background: white; border-radius: 8px;">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endwith %}
+
+        {% if requests %}
+            {% for req in requests %}
+                <article class="request-card">
+                    <div class="card-top">
+                        <div>
+                            <div class="student-name">{{ req.full_name }}</div>
+                            <div class="matric">{{ req.matric_number }}</div>
+                        </div>
+
+                        <span class="status {{ req.status }}">
+                            {{ req.status.replace('_', ' ') }}
+                        </span>
+                    </div>
+
+                    <div class="exit-info">
+                        <div class="info-box">
+                            <span class="info-label">Exit Type</span>
+                            <span class="info-value">{{ req.exit_type|capitalize }}</span>
+                        </div>
+
+                        <div class="info-box">
+                            <span class="info-label">Departure Date</span>
+                            <span class="info-value">{{ req.departure_date }}</span>
+                        </div>
+
+                        <div class="info-box">
+                            <span class="info-label">Expected Return</span>
+                            <span class="info-value">{{ req.expected_return_date or 'Not specified' }}</span>
+                        </div>
+
+                        <div class="info-box">
+                            <span class="info-label">Submitted</span>
+                            <span class="info-value">{{ req.submitted_at }}</span>
+                        </div>
+                    </div>
+
+                    {% if req.emergency_reason %}
+                        <div class="reason">
+                            <strong>Emergency Reason</strong>
+                            {{ req.emergency_reason }}
+                        </div>
+                    {% endif %}
+
+                    {% if req.rejection_reason %}
+                        <div class="reason">
+                            <strong>Rejection Reason</strong>
+                            {{ req.rejection_reason }}
+                        </div>
+                    {% endif %}
+
+                    {% if req.status == 'pending' %}
+                        <div class="action-area">
+                            <form method="POST" action="{{ url_for('porter.approve_request', request_id=req.id) }}">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button type="submit" class="action-btn approve-btn">
+                                    Approve Request
+                                </button>
+                            </form>
+                        </div>
+
+                        <div class="action-area">
+                            <form method="POST" action="{{ url_for('porter.reject_request', request_id=req.id) }}">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <textarea name="rejection_reason" class="reject-textarea" placeholder="Enter reason for rejecting this request..." required minlength="3"></textarea>
+                                <button type="submit" onclick="return confirm('Are you sure you want to reject this request?')" class="action-btn reject-btn">
+                                    Reject Request
+                                </button>
+                            </form>
+                        </div>
+                    {% endif %}
+
+                    {% if req.status == 'approved' %}
+                        <div class="action-area">
+                            <form method="POST" action="{{ url_for('porter.departure_request', request_id=req.id) }}">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button type="submit" onclick="return confirm('Confirm that this student has physically left the hostel?')" class="action-btn departure-btn">
+                                    Record Departure
+                                </button>
+                            </form>
+                        </div>
+                    {% endif %}
+
+                    {% if req.status == 'exit_taken' %}
+                        <div class="action-area">
+                            <form method="POST" action="{{ url_for('porter.return_request', request_id=req.id) }}">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button type="submit" onclick="return confirm('Confirm that this student has returned to the hostel?')" class="action-btn return-btn">
+                                    Record Return
+                                </button>
+                            </form>
+                        </div>
+                    {% endif %}
+                </article>
+            {% endfor %}
+        {% else %}
+            <div class="empty-state">
+                <h2>No exit requests yet</h2>
+                <p>Student requests will appear here when they are submitted.</p>
+            </div>
+        {% endif %}
+    </main>
+</body>
+</html>

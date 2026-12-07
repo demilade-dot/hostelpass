@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>My Exit Requests | HostelPass</title>
+
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        padding: 30px;
+        background: #f4f6f9;
+        font-family: Arial, sans-serif;
+        color: #1f2937;
+      }
+
+      .container {
+        max-width: 1100px;
+        margin: auto;
+      }
+
+      .header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 16px;
+        margin-bottom: 25px;
+      }
+
+      h1 {
+        color: #123c78;
+        margin: 0 0 8px;
+      }
+
+      .subtitle {
+        color: #64748b;
+        margin: 0;
+      }
+
+      .actions {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      .btn {
+        padding: 12px 18px;
+        border-radius: 8px;
+        text-decoration: none;
+        font-weight: bold;
+        font-size: 14px;
+      }
+
+      .primary {
+        background: #123c78;
+        color: white;
+      }
+
+      .secondary {
+        background: white;
+        color: #123c78;
+        border: 1px solid #d1d5db;
+      }
+
+      .content {
+        background: white;
+        padding: 25px;
+        border-radius: 14px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.04);
+      }
+
+      .request-card {
+        border: 1px solid #e5e7eb;
+        border-radius: 12px;
+        padding: 20px;
+        margin-bottom: 16px;
+      }
+
+      .request-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-bottom: 18px;
+      }
+
+      .request-top h3 {
+        margin: 0;
+        color: #123c78;
+      }
+
+      .status {
+        display: inline-block;
+        padding: 7px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: bold;
+        text-transform: capitalize;
+      }
+
+      .pending {
+        background: #fef3c7;
+        color: #92400e;
+      }
+
+      .approved {
+        background: #dbeafe;
+        color: #1d4ed8;
+      }
+
+      .rejected {
+        background: #fee2e2;
+        color: #991b1b;
+      }
+
+      .cancelled {
+        background: #e5e7eb;
+        color: #374151;
+      }
+
+      .exit_taken {
+        background: #ede9fe;
+        color: #6d28d9;
+      }
+
+      .returned {
+        background: #dcfce7;
+        color: #166534;
+      }
+
+      .details {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 18px;
+      }
+
+      .detail-label {
+        color: #6b7280;
+        font-size: 12px;
+        margin-bottom: 6px;
+      }
+
+      .detail-value {
+        font-weight: bold;
+        font-size: 14px;
+      }
+
+      .rejection {
+        background: #fef2f2;
+        border-left: 4px solid #d8433e;
+        padding: 12px;
+        border-radius: 6px;
+        margin-top: 18px;
+      }
+
+      .rejection strong {
+        display: block;
+        color: #991b1b;
+        margin-bottom: 6px;
+      }
+
+      .empty {
+        text-align: center;
+        padding: 60px 20px;
+      }
+
+      .empty h2 {
+        color: #123c78;
+      }
+
+      .empty p {
+        color: #64748b;
+        margin-bottom: 25px;
+      }
+
+      .request-count {
+        color: #64748b;
+        font-size: 14px;
+        margin-bottom: 20px;
+      }
+
+      @media (max-width: 600px) {
+        body {
+          padding: 15px;
+        }
+
+        .content {
+          padding: 15px;
+        }
+
+        .request-card {
+          padding: 15px;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="container">
+      <header class="header">
+        <div>
+          <h1>My Exit Requests</h1>
+          <p class="subtitle">
+            Track and review all your hostel exit requests.
+          </p>
+        </div>
+
+        <div class="actions">
+          <a href="{{ url_for('student.dashboard') }}" class="btn secondary">
+            Dashboard
+          </a>
+
+          <a href="{{ url_for('student.new_request') }}" class="btn primary">
+            + New Request
+          </a>
+        </div>
+      </header>
+
+      <section class="content">
+        {% with messages = get_flashed_messages(with_categories=true) %} {% for
+        category, message in messages %}
+        <div
+          style="padding: 14px 18px; margin-bottom: 18px; border-radius: 8px; background: {{ '#DCFCE7' if category == 'success' else '#FEE2E2' }}; color: {{ '#166534' if category == 'success' else '#991B1B' }};"
+        >
+          {{ message }}
+        </div>
+        {% endfor %} {% endwith %}
+        <p class="request-count">Total requests: {{ requests|length }}</p>
+
+        {% if requests %} {% for req in requests %}
+
+        <div class="request-card">
+          <div class="request-top">
+            <h3>{{ req.exit_type|capitalize }} Exit</h3>
+
+            <span class="status {{ req.status }}">
+              {{ req.status|replace('_', ' ') }}
+            </span>
+          </div>
+
+          <div class="details">
+            <div>
+              <div class="detail-label">Departure Date</div>
+              <div class="detail-value">{{ req.departure_date }}</div>
+            </div>
+
+            <div>
+              <div class="detail-label">Expected Return</div>
+              <div class="detail-value">
+                {{ req.expected_return_date or 'Not specified' }}
+              </div>
+            </div>
+
+            <div>
+              <div class="detail-label">Submitted</div>
+              <div class="detail-value">{{ req.submitted_at }}</div>
+            </div>
+
+            <div>
+              <div class="detail-label">Request ID</div>
+              <div class="detail-value">#{{ req.id }}</div>
+            </div>
+          </div>
+
+          {% if req.status == 'rejected' and req.rejection_reason %}
+
+          <div class="rejection">
+            <strong>Reason for rejection</strong>
+            {{ req.rejection_reason }}
+          </div>
+
+          {% endif %} {% if req.status in ['pending', 'approved'] %}
+          <form
+            method="POST"
+            action="{{ url_for('student.cancel_request', request_id=req.id) }}"
+            style="margin-top: 20px"
+          >
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+
+            <button
+              type="submit"
+              onclick="
+                return confirm(
+                  'Are you sure you want to cancel this exit request?',
+                );
+              "
+              style="
+                padding: 10px 16px;
+                background: #d8433e;
+                color: white;
+                border: none;
+                border-radius: 8px;
+                cursor: pointer;
+                font-weight: bold;
+              "
+            >
+              Cancel Request
+            </button>
+          </form>
+          {% endif %}
+        </div>
+
+        {% endfor %} {% else %}
+
+        <div class="empty">
+          <h2>No Exit Requests Yet</h2>
+          <p>You haven't submitted any hostel exit requests.</p>
+
+          <a href="{{ url_for('student.new_request') }}" class="btn primary">
+            Create Your First Request
+          </a>
+        </div>
+
+        {% endif %}
+      </section>
+    </div>
+  </body>
+</html>
