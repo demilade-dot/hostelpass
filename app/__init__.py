@@ -36,6 +36,13 @@ def create_app():
         email = os.getenv("BOOTSTRAP_PORTER_EMAIL")
         password = os.getenv("BOOTSTRAP_PORTER_PASSWORD")
 
+        print("BOOTSTRAP CHECK:", {
+            "name": bool(full_name),
+            "id": bool(login_id),
+            "email": bool(email),
+            "password": bool(password)
+        }, flush=True)
+
         if not all([full_name, login_id, email, password]):
             app.logger.warning(
                 "PORTER BOOTSTRAP: Skipped — one or more environment variables are missing."
@@ -68,7 +75,7 @@ def create_app():
                 )
                 db.commit()
 
-                app.logger.info(
+                app.logger.warning(
                     "PORTER BOOTSTRAP: Porter account created successfully."
                 )
 
